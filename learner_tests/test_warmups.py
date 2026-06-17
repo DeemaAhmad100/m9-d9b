@@ -19,17 +19,22 @@ Test ideas:
   - Confirm `q3_subclass_traversal("Chinese")` includes Sichuan recipes
     (via :SUBCLASS_OF) but `q2_filter_by_cuisine("Chinese")` does not.
 """
-
-import pytest
-
 from queries.warmups import q1_list_recipes, q2_filter_by_cuisine, q3_subclass_traversal
 
 
 def test_q1_list_recipes_returns_all_five(driver):
-    """Replace this body with your own assertion(s)."""
-    pytest.fail("Not implemented — write your test here")
+    cypher = q1_list_recipes()
+    with driver.session() as session:
+        rows = [record["name"] for record in session.run(cypher)]
+    assert len(rows) == 5
+    assert "Margherita Pizza" in rows
 
 
-def test_q3_traversal_picks_up_subclasses(driver):
-    """Replace this body with your own assertion(s)."""
-    pytest.fail("Not implemented — write your test here")
+def test_q3_subclass_traversal_includes_q2_results_plus_more(driver):
+    cypher2, params2 = q2_filter_by_cuisine("Chinese")
+    cypher3, params3 = q3_subclass_traversal("Chinese")
+    with driver.session() as session:
+        rows2 = {r["name"] for r in session.run(cypher2, params2)}
+        rows3 = {r["name"] for r in session.run(cypher3, params3)}
+    assert rows2.issubset(rows3)
+    assert rows3 - rows2
